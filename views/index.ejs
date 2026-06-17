@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+  <h1>🗳️ VoteSecure</h1>
+  <p>A secure online voting platform with built-in fraud detection. Cast your vote with confidence — every vote is verified and monitored in real-time.</p>
+  <div class="hero-btns">
+    <% if (user) { %>
+      <a href="/votes" class="btn btn-primary">Go to Dashboard</a>
+      <a href="/votes/new" class="btn btn-secondary">Cast a Vote</a>
+    <% } else { %>
+      <a href="/auth/register" class="btn btn-primary">Get Started</a>
+      <a href="/auth/login" class="btn btn-secondary">Login</a>
+    <% } %>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Secure Authentication</h3>
+      <p>Passport.js powered login with bcrypt hashed passwords and secure session management.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🕵️</div>
+      <h3>Fraud Detection</h3>
+      <p>Automatically detects duplicate votes and suspicious IP activity in real-time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <h3>REST API</h3>
+      <p>Full RESTful API with GET, POST, PUT, DELETE endpoints for all voting data.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Admin Dashboard</h3>
+      <p>Admins can view all votes, fraud flags, and suspicious activity at a glance.</p>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

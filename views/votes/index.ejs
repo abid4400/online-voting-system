@@ -1,0 +1,111 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h2 class="page-title">🗳️ My Votes</h2>
+  <% if (votes.length === 0) { %>
+    <a href="/votes/new" class="btn btn-primary">+ Cast Vote</a>
+  <% } %>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-num"><%= votes.length %></div>
+    <div class="stat-label">Total Votes</div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-num"><%= votes.filter(v => v.status === 'valid').length %></div>
+    <div class="stat-label">Valid</div>
+  </div>
+  <div class="stat-card stat-yellow">
+    <div class="stat-num"><%= votes.filter(v => v.status === 'suspicious').length %></div>
+    <div class="stat-label">Suspicious</div>
+  </div>
+  <div class="stat-card stat-red">
+    <div class="stat-num"><%= votes.filter(v => v.fraudFlag).length %></div>
+    <div class="stat-label">Fraud Flags</div>
+  </div>
+</div>
+
+<!-- My Votes Table -->
+<div class="table-wrap">
+  <% if (votes.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🗳️</div>
+      <p>You haven't cast any votes yet.</p>
+      <a href="/votes/new">Cast your first vote →</a>
+    </div>
+  <% } else { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th><th>Candidate</th><th>Category</th>
+        <th>Status</th><th>Date</th><th class="print-hidden">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% votes.forEach(vote => { %>
+      <tr>
+        <td><strong><%= vote.title %></strong></td>
+        <td><%= vote.candidate %></td>
+        <td><span class="badge badge-blue"><%= vote.category %></span></td>
+        <td>
+          <% if (vote.status === 'valid') { %>
+            <span class="badge badge-green">✅ Valid</span>
+          <% } else if (vote.status === 'suspicious') { %>
+            <span class="badge badge-yellow">⚠️ Suspicious</span>
+          <% } else { %>
+            <span class="badge badge-red">❌ Rejected</span>
+          <% } %>
+        </td>
+        <td style="color:#64748b"><%= new Date(vote.createdAt).toLocaleDateString() %></td>
+        <td class="print-hidden">
+          <div class="td-actions">
+            <a href="/votes/<%= vote._id %>/edit" class="link-yellow">Edit</a>
+            <form action="/votes/<%= vote._id %>?_method=DELETE" method="POST"
+              onsubmit="return confirm('Delete this vote?')" style="display:inline">
+              <button type="submit" class="link-red">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+
+<!-- Admin Panel -->
+<% if (user.role === 'admin' && allVotes.length > 0) { %>
+  <h3 class="section-title">🛡️ Admin — All Votes</h3>
+  <div class="admin-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Voter</th><th>Title</th><th>Candidate</th>
+          <th>IP Address</th><th>Status</th><th>Fraud Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% allVotes.forEach(vote => { %>
+        <tr class="<%= vote.fraudFlag ? 'fraud-row' : '' %>">
+          <td><%= vote.voter ? vote.voter.name : 'N/A' %></td>
+          <td><strong><%= vote.title %></strong></td>
+          <td><%= vote.candidate %></td>
+          <td style="font-size:0.78rem;color:#94a3b8"><%= vote.ipAddress %></td>
+          <td>
+            <% if (vote.status === 'valid') { %>
+              <span class="badge badge-green">✅ Valid</span>
+            <% } else { %>
+              <span class="badge badge-yellow">⚠️ Suspicious</span>
+            <% } %>
+          </td>
+          <td style="color:#dc2626;font-size:0.8rem"><%= vote.fraudReason || '—' %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<div class="admin-tabs">
+  <a href="/admin"            class="admin-tab">📊 Dashboard</a>
+  <a href="/admin/votes"      class="admin-tab">🗳️ All Votes</a>
+  <a href="/admin/users"      class="admin-tab active">👥 Users</a>
+  <a href="/admin/algorithms" class="admin-tab">⚙️ Algorithms</a>
+</div>
+
+<div class="page-header">
+  <h2 class="page-title">👥 All Users (<%= users.length %>)</h2>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>IP</th><th>Joined</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      <% users.forEach((u, i) => { %>
+      <tr>
+        <td style="color:#94a3b8"><%= i+1 %></td>
+        <td><strong><%= u.name %></strong></td>
+        <td style="color:#64748b"><%= u.email %></td>
+        <td>
+          <% if (u.role === 'admin') { %>
+            <span class="badge" style="background:#fef3c7;color:#92400e">👑 Admin</span>
+          <% } else { %>
+            <span class="badge badge-blue">🗳️ Voter</span>
+          <% } %>
+        </td>
+        <td style="font-family:monospace;font-size:0.75rem;color:#94a3b8"><%= u.ipAddress || '—' %></td>
+        <td style="font-size:0.8rem;color:#64748b"><%= new Date(u.createdAt).toLocaleDateString() %></td>
+        <td>
+          <form action="/admin/users/<%= u._id %>/make-admin" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-secondary"
+              onclick="return confirm('Toggle role for <%= u.name %>?')">
+              <%= u.role === 'admin' ? 'Remove Admin' : 'Make Admin' %>
+            </button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

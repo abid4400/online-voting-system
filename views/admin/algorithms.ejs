@@ -1,0 +1,261 @@
+<%- include('../partials/header') %>
+
+<div class="admin-tabs">
+  <a href="/admin"            class="admin-tab">📊 Dashboard</a>
+  <a href="/admin/votes"      class="admin-tab">🗳️ All Votes</a>
+  <a href="/admin/users"      class="admin-tab">👥 Users</a>
+  <a href="/admin/algorithms" class="admin-tab active">⚙️ Algorithms</a>
+</div>
+
+<h2 class="page-title" style="margin-bottom:6px">⚙️ Algorithm Analysis</h2>
+<p style="color:#64748b;margin-bottom:24px;font-size:0.9rem">
+  Live performance metrics for both algorithms running on <%= tally.totalVotes %> votes.
+</p>
+
+<!-- ── ALGORITHM 1 ─────────────────────────────── -->
+<div class="algo-card">
+  <div class="algo-header">
+    <div>
+      <div class="algo-title">📊 Algorithm 1 — Vote Tally (Hash Map Frequency Count)</div>
+      <p style="font-size:0.82rem;color:#64748b;margin-top:4px">
+        Counts total votes per candidate using a single-pass Hash Map.
+      </p>
+    </div>
+    <div class="algo-complexity">
+      <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px">Complexity</div>
+      <span class="complexity-badge time-badge">Time: O(n)</span>
+      <span class="complexity-badge space-badge">Space: O(k)</span>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-bottom:16px">
+    <p style="font-weight:700;font-size:0.85rem;margin-bottom:10px;color:#1e293b">📖 How It Works:</p>
+    <p style="font-size:0.82rem;color:#475569;line-height:1.7">
+      <strong>Step 1 — Single Pass O(n):</strong> Iterate through all n votes once. For each vote, use the candidate name as a Hash Map key and increment the counter. Each Hash Map operation is O(1), so the full pass is O(n).<br>
+      <strong>Step 2 — Sort O(k log k):</strong> Convert the Hash Map to an array and sort by count descending. k = unique candidates. Since k ≤ n, this is O(n log n) worst case but O(k log k) practically.<br>
+      <strong>Step 3 — Percentages O(k):</strong> Calculate percentage for each candidate. Negligible.<br>
+      <strong>Overall: O(n)</strong> — dominated by the single pass since k &lt;&lt; n in real elections.
+    </p>
+  </div>
+
+  <!-- Complexity Table -->
+  <table style="width:100%;border-collapse:collapse;font-size:0.82rem;margin-bottom:16px">
+    <thead style="background:#dbeafe">
+      <tr>
+        <th style="padding:8px 12px;text-align:left;color:#1d4ed8">Operation</th>
+        <th style="padding:8px 12px;text-align:left;color:#1d4ed8">Time</th>
+        <th style="padding:8px 12px;text-align:left;color:#1d4ed8">Space</th>
+        <th style="padding:8px 12px;text-align:left;color:#1d4ed8">Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-top:1px solid #f1f5f9">
+        <td style="padding:8px 12px">Build Hash Map</td>
+        <td style="padding:8px 12px"><strong style="color:#1d4ed8">O(n)</strong></td>
+        <td style="padding:8px 12px">O(k)</td>
+        <td style="padding:8px 12px">One pass, O(1) each insert</td>
+      </tr>
+      <tr style="border-top:1px solid #f1f5f9;background:#f8fafc">
+        <td style="padding:8px 12px">Sort results</td>
+        <td style="padding:8px 12px"><strong style="color:#1d4ed8">O(k log k)</strong></td>
+        <td style="padding:8px 12px">O(k)</td>
+        <td style="padding:8px 12px">k unique candidates sorted</td>
+      </tr>
+      <tr style="border-top:1px solid #f1f5f9">
+        <td style="padding:8px 12px">Percentages</td>
+        <td style="padding:8px 12px"><strong style="color:#1d4ed8">O(k)</strong></td>
+        <td style="padding:8px 12px">O(1)</td>
+        <td style="padding:8px 12px">One pass over results</td>
+      </tr>
+      <tr style="border-top:2px solid #93c5fd;background:#eff6ff">
+        <td style="padding:8px 12px"><strong>TOTAL</strong></td>
+        <td style="padding:8px 12px"><strong style="color:#1d4ed8">O(n)</strong></td>
+        <td style="padding:8px 12px"><strong>O(k)</strong></td>
+        <td style="padding:8px 12px">n=votes, k=candidates (k≤n)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Live Performance -->
+  <div class="perf-grid">
+    <div class="perf-item">
+      <div class="perf-val"><%= tally.executionTimeMs %>ms</div>
+      <div class="perf-lbl">Execution Time</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-val"><%= tally.operationCount %></div>
+      <div class="perf-lbl">Total Operations</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-val"><%= tally.totalVotes %></div>
+      <div class="perf-lbl">n (input size)</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-val"><%= tally.results.length %></div>
+      <div class="perf-lbl">k (unique candidates)</div>
+    </div>
+  </div>
+
+  <!-- Execution Steps -->
+  <div style="margin-top:16px">
+    <p style="font-weight:700;font-size:0.82rem;margin-bottom:8px;color:#1e293b">🔍 Execution Trace:</p>
+    <div class="steps-box">
+      <% tally.steps.forEach(s => { %>
+        <p class="<%= s.includes('DONE') ? 'ok' : s.includes('New') ? 'warn' : '' %>"><%= s %></p>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- ── ALGORITHM 2 ─────────────────────────────── -->
+<div class="algo-card">
+  <div class="algo-header">
+    <div>
+      <div class="algo-title">🕵️ Algorithm 2 — Fraud Detection (Sliding Window + Hash Map)</div>
+      <p style="font-size:0.82rem;color:#64748b;margin-top:4px">
+        Detects suspicious IP voting patterns within a time window.
+      </p>
+    </div>
+    <div class="algo-complexity">
+      <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px">Complexity</div>
+      <span class="complexity-badge time-badge">Time: O(n log n)</span>
+      <span class="complexity-badge space-badge">Space: O(n)</span>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-bottom:16px">
+    <p style="font-weight:700;font-size:0.85rem;margin-bottom:10px;color:#1e293b">📖 How It Works:</p>
+    <p style="font-size:0.82rem;color:#475569;line-height:1.7">
+      <strong>Phase 1 — Sort O(n log n):</strong> Sort all votes by timestamp. This ensures votes from each IP are in chronological order, enabling the sliding window to work correctly.<br>
+      <strong>Phase 2 — Group by IP O(n):</strong> Build a Hash Map where each key is an IP address and each value is that IP's sorted list of votes.<br>
+      <strong>Phase 3 — Sliding Window O(n) total:</strong> For each IP's vote list, use two pointers (left, right). Move right forward through votes. Move left forward whenever the oldest vote in the window falls outside the 10-minute boundary. If (right - left + 1) > 3, the IP is suspicious.<br>
+      <strong>Overall: O(n log n)</strong> — dominated by the sorting step.
+    </p>
+  </div>
+
+  <!-- Complexity Table -->
+  <table style="width:100%;border-collapse:collapse;font-size:0.82rem;margin-bottom:16px">
+    <thead style="background:#fee2e2">
+      <tr>
+        <th style="padding:8px 12px;text-align:left;color:#b91c1c">Phase</th>
+        <th style="padding:8px 12px;text-align:left;color:#b91c1c">Time</th>
+        <th style="padding:8px 12px;text-align:left;color:#b91c1c">Space</th>
+        <th style="padding:8px 12px;text-align:left;color:#b91c1c">Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-top:1px solid #f1f5f9">
+        <td style="padding:8px 12px">Sort by timestamp</td>
+        <td style="padding:8px 12px"><strong style="color:#dc2626">O(n log n)</strong></td>
+        <td style="padding:8px 12px">O(n)</td>
+        <td style="padding:8px 12px">JS sort algorithm</td>
+      </tr>
+      <tr style="border-top:1px solid #f1f5f9;background:#f8fafc">
+        <td style="padding:8px 12px">Group by IP (Hash Map)</td>
+        <td style="padding:8px 12px"><strong style="color:#dc2626">O(n)</strong></td>
+        <td style="padding:8px 12px">O(n)</td>
+        <td style="padding:8px 12px">One pass, O(1) insert</td>
+      </tr>
+      <tr style="border-top:1px solid #f1f5f9">
+        <td style="padding:8px 12px">Sliding Window scan</td>
+        <td style="padding:8px 12px"><strong style="color:#dc2626">O(n)</strong></td>
+        <td style="padding:8px 12px">O(1)</td>
+        <td style="padding:8px 12px">Each vote visited at most twice</td>
+      </tr>
+      <tr style="border-top:2px solid #fca5a5;background:#fff7f7">
+        <td style="padding:8px 12px"><strong>TOTAL</strong></td>
+        <td style="padding:8px 12px"><strong style="color:#dc2626">O(n log n)</strong></td>
+        <td style="padding:8px 12px"><strong>O(n)</strong></td>
+        <td style="padding:8px 12px">Dominated by sort step</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Live Performance -->
+  <div class="perf-grid">
+    <div class="perf-item">
+      <div class="perf-val"><%= fraud.executionTimeMs %>ms</div>
+      <div class="perf-lbl">Execution Time</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-val"><%= fraud.operationCount %></div>
+      <div class="perf-lbl">Total Operations</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-val"><%= fraud.uniqueIPs %></div>
+      <div class="perf-lbl">Unique IPs Scanned</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-val" style="color:<%= fraud.suspiciousIPs.length > 0 ? '#dc2626' : '#16a34a' %>">
+        <%= fraud.suspiciousIPs.length %>
+      </div>
+      <div class="perf-lbl">Suspicious IPs Found</div>
+    </div>
+  </div>
+
+  <!-- IP Stats -->
+  <% if (fraud.ipStats.length > 0) { %>
+  <div style="margin-top:16px">
+    <p style="font-weight:700;font-size:0.82rem;margin-bottom:8px;color:#1e293b">🔍 IP Analysis:</p>
+    <% fraud.ipStats.forEach(ip => { %>
+    <div class="ip-row">
+      <span class="ip-addr"><%= ip.ip %></span>
+      <span style="color:#64748b"><%= ip.voteCount %> vote(s)</span>
+      <span class="<%= ip.suspicious ? 'fraud-flag' : 'normal-ip' %>">
+        <%= ip.suspicious ? '⚠️ SUSPICIOUS — exceeded threshold' : '✅ Clean' %>
+      </span>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <!-- Execution Steps -->
+  <div style="margin-top:16px">
+    <p style="font-weight:700;font-size:0.82rem;margin-bottom:8px;color:#1e293b">🔍 Execution Trace:</p>
+    <div class="steps-box">
+      <% fraud.steps.forEach(s => { %>
+        <p class="<%= s.includes('DONE') || s.includes('No suspicious') ? 'ok' : s.includes('SUSPICIOUS') || s.includes('⚠️') ? 'warn' : '' %>"><%= s %></p>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Comparison Table -->
+<div class="card">
+  <div class="card-body">
+    <div class="admin-section-title">📊 Algorithm Comparison</div>
+    <table style="width:100%;border-collapse:collapse;font-size:0.85rem">
+      <thead style="background:#f8fafc">
+        <tr>
+          <th style="padding:10px 14px;text-align:left;color:#64748b">Property</th>
+          <th style="padding:10px 14px;text-align:left;color:#1d4ed8">Algorithm 1 — Vote Tally</th>
+          <th style="padding:10px 14px;text-align:left;color:#dc2626">Algorithm 2 — Fraud Detection</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% [
+          ['Purpose','Count votes per candidate','Detect suspicious IP patterns'],
+          ['Technique','Hash Map Frequency Count','Sliding Window + Hash Map'],
+          ['Time Complexity','O(n)','O(n log n)'],
+          ['Space Complexity','O(k) — k unique candidates','O(n) — stores all votes'],
+          ['Input','n votes','n votes sorted by time'],
+          ['Output','Sorted leaderboard','List of suspicious IPs'],
+          ['Best Case','O(n)','O(n log n)'],
+          ['Worst Case','O(n)','O(n log n)'],
+          ['Actual Time', tally.executionTimeMs + 'ms', fraud.executionTimeMs + 'ms'],
+          ['Actual Operations', String(tally.operationCount), String(fraud.operationCount)],
+        ].forEach((row, i) => { %>
+        <tr style="border-top:1px solid #f1f5f9;<%= i%2===0?'background:white':'background:#f8fafc' %>">
+          <td style="padding:9px 14px;font-weight:600;color:#374151"><%= row[0] %></td>
+          <td style="padding:9px 14px;color:#1d4ed8"><%= row[1] %></td>
+          <td style="padding:9px 14px;color:#dc2626"><%= row[2] %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

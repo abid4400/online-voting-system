@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+
+<div class="admin-tabs">
+  <a href="/admin"            class="admin-tab">📊 Dashboard</a>
+  <a href="/admin/votes"      class="admin-tab active">🗳️ All Votes</a>
+  <a href="/admin/users"      class="admin-tab">👥 Users</a>
+  <a href="/admin/algorithms" class="admin-tab">⚙️ Algorithms</a>
+</div>
+
+<div class="page-header">
+  <h2 class="page-title">🗳️ All Votes (<%= votes.length %>)</h2>
+</div>
+
+<div class="table-wrap">
+  <% if (votes.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🗳️</div>
+      <p>No votes have been cast yet.</p>
+    </div>
+  <% } else { %>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Voter</th><th>Title</th><th>Candidate</th>
+        <th>Category</th><th>Status</th><th>IP</th><th>Date</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% votes.forEach((v, i) => { %>
+      <tr style="<%= v.fraudFlag ? 'background:#fff7f7' : '' %>">
+        <td style="color:#94a3b8"><%= i+1 %></td>
+        <td>
+          <strong><%= v.voter ? v.voter.name : 'Deleted' %></strong><br>
+          <span style="font-size:0.75rem;color:#94a3b8"><%= v.voterEmail %></span>
+        </td>
+        <td><%= v.title %></td>
+        <td><strong><%= v.candidate %></strong></td>
+        <td><span class="badge badge-blue"><%= v.category %></span></td>
+        <td>
+          <% if (v.status === 'valid') { %>
+            <span class="badge badge-green">✅ Valid</span>
+          <% } else if (v.status === 'suspicious') { %>
+            <span class="badge badge-yellow">⚠️ Suspicious</span>
+          <% } else { %>
+            <span class="badge badge-red">❌ Rejected</span>
+          <% } %>
+          <% if (v.fraudFlag) { %>
+            <br><span style="font-size:0.7rem;color:#dc2626"><%= v.fraudReason %></span>
+          <% } %>
+        </td>
+        <td style="font-family:monospace;font-size:0.75rem;color:#94a3b8"><%= v.ipAddress %></td>
+        <td style="font-size:0.8rem;color:#64748b"><%= new Date(v.createdAt).toLocaleString() %></td>
+        <td>
+          <form action="/admin/votes/<%= v._id %>?_method=DELETE" method="POST"
+            onsubmit="return confirm('Permanently delete this vote?')">
+            <button type="submit" class="link-red btn-sm" style="background:none;border:none;cursor:pointer">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

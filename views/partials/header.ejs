@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> | VoteSecure</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<% if (typeof user !== 'undefined' && user) { %>
+<nav class="navbar">
+  <a href="/" class="navbar-brand">🗳️ VoteSecure</a>
+  <div class="navbar-links">
+    <span class="navbar-user">👤 <%= user.name %></span>
+    <a href="/votes">Dashboard</a>
+    <% if (user.role === 'admin') { %>
+      <a href="/admin" class="btn-nav" style="background:#f59e0b;color:#1e293b;">👑 Admin</a>
+    <% } %>
+    <a href="/votes/new" class="btn-nav">+ Cast Vote</a>
+    <a href="/auth/logout" class="btn-nav-danger">Logout</a>
+  </div>
+</nav>
+<% } %>
+
+<div class="container">
+  <% if (success_msg && success_msg.length > 0) { %>
+    <div class="alert alert-success"><%= success_msg %></div>
+  <% } %>
+  <% if (error_msg && error_msg.length > 0) { %>
+    <div class="alert alert-error"><%= error_msg %></div>
+  <% } %>
+  <% if (error && error.length > 0) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
